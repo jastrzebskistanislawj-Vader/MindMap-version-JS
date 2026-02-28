@@ -1,0 +1,27 @@
+# --- Zależności (Tego nigdy nie wysyłamy!) ---
+node_modules/
+
+# --- Wynik budowania (Foldery generowane automatycznie) ---
+dist/
+build/
+out/
+.electron-builder/
+
+# --- Logi i pliki tymczasowe ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.eslintcache
+
+# --- Pliki systemowe i edytora ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Twoje pliki testowe/robocze (opcjonalnie) ---
+# Jeśli te pliki to tylko śmieci do testów, odkomentuj poniższe linie:
+# test-fonts
+# test-icons
+# style-options-summary

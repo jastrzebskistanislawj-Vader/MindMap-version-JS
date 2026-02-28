@@ -1,0 +1,1991 @@
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    height: 100%;
+    width: 100%;
+    background-color: #f0f0f0;
+}
+
+#toolbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: #333;
+    padding: 5px 10px;
+    box-sizing: border-box;
+    z-index: 1000;
+    display: flex;
+    gap: 5px;
+}
+
+#toolbar button {
+    background-color: #555;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+#toolbar button:hover {
+    background-color: #777;
+}
+
+/* --- Style dla menu kontekstowego (wspólne) --- */
+.custom-context-menu {
+    position: absolute;
+    background-color: #2b2b2b; /* Ciemne tło */
+    border: 1px solid #444; /* Ciemniejsza ramka */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    z-index: 2000;
+    border-radius: 6px;
+    padding: 4px 0;
+    min-width: 160px;
+    color: #ccc; /* Jasny tekst */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.context-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background-color 0.2s;
+}
+
+.context-menu-item:hover {
+    background-color: #3c3c3c; /* Jaśniejsze tło przy najechaniu */
+}
+
+.context-menu-item i {
+    width: 16px; /* Stała szerokość dla ikon */
+    text-align: center;
+    color: #aaa; /* Szary kolor ikon */
+}
+
+/* Dodatkowe style dla menu pliku, jeśli są potrzebne */
+/* #file-context-menu - placeholder for potential future styles */
+
+#grid-inputs-container {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 10px;
+}
+
+#grid-inputs-container label {
+    color: white;
+    font-size: 14px;
+}
+
+#grid-inputs-container input {
+    width: 50px;
+    background-color: #444;
+    color: white;
+    border: 1px solid #666;
+    border-radius: 3px;
+    padding: 2px 5px;
+}
+
+#snap-options-container {
+    display: flex;
+    align-items: center;
+    margin-left: 5px;
+    background-color: #444;
+    border-radius: 3px;
+    border: 1px solid #666;
+}
+
+#snap-options-container button {
+    background-color: transparent;
+    color: #ccc;
+    border: none;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+#snap-options-container button.active {
+    background-color: #007bff;
+    color: white;
+}
+
+#toolbar button.active {
+    background-color: #007bff; /* Niebieski dla aktywnego stanu */
+}
+
+/* Gdy tryb kopiowania jest aktywny i coś jest w schowku, przycisk jest zielony */
+#toggle-copy-mode-btn.active.has-style {
+    background-color: #28a745;
+    color: white;
+}
+
+/* --- Nowe style dla kontenera opcji kopiowania (jak w snapingu) --- */
+#copy-options-container {
+    display: flex;
+    align-items: center;
+    margin-left: 5px;
+    background-color: #444;
+    border-radius: 3px;
+    border: 1px solid #666;
+    padding: 0 3px; /* Mały padding po bokach kontenera */
+    gap: 5px;
+}
+
+/* Przyciski wewnątrz kontenera kopiowania - mniejsze i przezroczyste */
+#copy-options-container button {
+    background-color: transparent;
+    color: #ccc;
+    border: none;
+    padding: 4px 8px; /* Mniejszy padding */
+    font-size: 14px; /* Mniejsza czcionka ikony */
+}
+
+#copy-options-container button:hover {
+    background-color: #5f5f5f; /* Ciemniejsze tło przy najechaniu */
+}
+
+/* Aktywny tryb kopiowania (np. styl) - podświetlenie na niebiesko */
+#copy-options-container button.active {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+/* Przycisk z "załadowanym" stylem w grupie kopiowania */
+#copy-options-container button.has-style {
+    /* Podświetlenie na zielono, gdy coś jest w schowku (styl, rozmiar itp.) */
+    background-color: #28a745;
+    color: white;
+    box-shadow: none; /* Usuwamy cień, żeby nie psuł wyglądu grupy */
+}
+
+.toolbar-separator {
+    width: 1px;
+    background-color: #666;
+    margin: 0 8px;
+    height: 24px;
+    align-self: center;
+}
+
+
+#canvas {
+    position: relative;
+    width: calc(100%); /* Szerokość pomniejszona o szerokość paska bocznego */
+    height: calc(100%); /* Wysokość pomniejszona o wysokość górnego paska */
+    overflow: hidden; /* Ukryj wszystko, co wychodzi poza obszar */
+    cursor: grab;
+}
+
+#canvas.panning {
+    cursor: grabbing;
+}
+
+#canvas.grid-active {
+    background-image: 
+        linear-gradient(to right, #ddd 1px, transparent 1px),
+        linear-gradient(to bottom, #ddd 1px, transparent 1px);
+    background-size: var(--grid-x, 50px) var(--grid-y, 50px);
+    background-position: var(--grid-offset-x, 0px) var(--grid-offset-y, 0px);
+}
+
+#viewport {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+}
+
+.node {
+    position: absolute;
+    border-style: solid;
+    border-radius: 8px;
+    box-sizing: border-box;
+    padding: 10px;
+    min-width: 100px;
+    min-height: 40px;
+    cursor: grab;
+    z-index: 3; /* Lower z-index than SVG container */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    overflow: hidden; /* Kluczowe dla przycinania zawartości w elipsie */
+}
+
+.node-text {
+    width: 100%;
+    outline: none; /* Usuwa ramkę podczas edycji */
+    word-wrap: break-word;
+    box-sizing: border-box; /* Zapobiega wystawaniu przez padding */
+}
+
+.node-background-content {
+    flex-grow: 1; /* Wypełnij pozostałą przestrzeń */
+    background-size: cover;
+    background-position: center;
+    min-height: 0; /* Ważne dla poprawnego działania flex-grow */
+}
+
+.node-background-content[contenteditable="true"] {
+    padding: 10px;
+    cursor: text;
+    overflow-y: auto;
+    outline: none;
+}
+
+.node-note-icon {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    font-size: 12px;
+    color: #aaa;
+    display: none; /* Domyślnie ukryta */
+    cursor: pointer;
+}
+
+.node-note-icon:hover {
+    color: #333;
+}
+
+.node:hover .resize-handle {
+    opacity: 1;
+}
+
+.node:hover .connection-handle {
+    opacity: 1;
+}
+
+.node:hover .drag-handle {
+    opacity: 1;
+}
+
+.connection-handle {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    background-color: #007bff;
+    border: 2px solid white;
+    border-radius: 50%;
+    top: 50%;
+    right: -13px; /* Wystaje poza węzeł */
+    transform: translateY(-50%);
+    cursor: crosshair;
+    opacity: 0; /* Domyślnie ukryty */
+    transition: opacity 0.2s;
+    z-index: 20;
+}
+
+.resize-handle {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    bottom: -4px;
+    right: -4px;
+    cursor: se-resize;
+    z-index: 21;
+    background-color: #bbb;
+    border: 1px solid white;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    opacity: 0; /* Domyślnie ukryty */
+    transition: opacity 0.2s;
+}
+
+.drag-handle {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    top: -14px;
+    left: -14px;
+    background-color: #bbb;
+    border: 1px solid white;
+    border-radius: 50%;
+    cursor: move;
+    z-index: 22;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.node.drop-target {
+    box-shadow: 0 0 0 4px #007bff, 0 5px 15px rgba(0,0,0,0.3);
+    border-style: dashed;
+    background-color: rgba(0, 123, 255, 0.1) !important;
+}
+
+.node.selected {
+    box-shadow: 0 0 0 3px #007bff, 0 2px 5px rgba(0,0,0,0.2);
+    border-color: #007bff;
+}
+
+.node .node-text[contenteditable="true"] ~ .resize-handle {
+    /* Ensure resize handle is hidden during text editing */
+    opacity: 0 !important;
+}
+
+/* Hide resize handle during text editing using editing-text class */
+.node.editing-text .resize-handle {
+    opacity: 0 !important;
+}
+
+.node.layout-editing {
+    border-style: dashed;
+    border-color: #ffc107; /* Żółta ramka dla trybu edycji układu */
+    box-shadow: 0 0 0 3px #ffc107, 0 2px 5px rgba(0,0,0,0.2);
+    overflow: visible; /* Pozwól uchwytom wystawać poza węzeł w tym trybie */
+}
+
+/* W trybie edycji układu ukryj uchwyty przenoszenia i łączenia liniami,
+   aby nie zasłaniały edytowanego układu węzła */
+.node.layout-editing .drag-handle,
+.node.layout-editing .connection-handle {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Delikatnie przesuń uchwyt rozciągania poza węzeł w trybie edycji układu,
+   aby nie nachodził na zawartość układu */
+.node.layout-editing .resize-handle {
+    width: 17px;
+    height: 17px;
+    right: -14px;
+    bottom: -14px;
+    opacity: 1; /* Wymuś widoczność uchwytu w tym trybie */
+    pointer-events: auto;
+}
+
+.node.copy-source {
+    box-shadow: 0 0 0 3px #28a745, 0 2px 5px rgba(0,0,0,0.2);
+    border-color: #28a745;
+}
+
+#connector-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 5; /* Set explicit z-index above nodes but below UI elements */
+    width: 100%;
+    height: 100%;
+}
+
+/* Connection Elements */
+.connection-group {
+    position: relative; /* For proper z-index stacking */
+    z-index: 5; /* Match parent SVG z-index */
+}
+
+.connection-group:hover path {
+    stroke-width: calc(var(--connection-width, 2px) + 2px);
+    transition: stroke-width 0.2s ease;
+}
+
+.connection-group.selected {
+    z-index: 100; /* Ensure selected connections appear above others */
+}
+
+.connection-group.selected path {
+    stroke: #007bff;
+    stroke-width: calc(var(--connection-width, 2px) + 2px);
+}
+
+.connection-mid-handle {
+    fill: #007bff;
+    stroke: white;
+    stroke-width: 2px;
+    cursor: pointer;
+    pointer-events: all; /* Upewnij się, że kółko jest klikalne */
+    transition: transform 0.2s ease;
+}
+
+.connection-group:hover .connection-mid-handle {
+    transform: scale(1.2);
+}
+
+.connection-group.selected .connection-mid-handle {
+    transform: scale(1.2);
+    fill: #007bff;
+    stroke-width: 3px;
+}
+
+/* --- Style dla menu kontekstowego --- */
+#context-menu {
+    display: none;
+    position: absolute;
+    background-color: #2b2b2b; /* Dark theme to match application */
+    border: 1px solid #444;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    z-index: 5000;
+    border-radius: 6px;
+    padding: 4px 0; /* Reduced padding */
+    min-width: 180px;
+    color: #ccc;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#context-menu div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 15px; /* Reduced padding */
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+#context-menu div:hover {
+    background-color: #3c3c3c; /* Darker hover color to match theme */
+}
+
+.context-menu-separator {
+    height: 1px;
+    background-color: #444; /* Darker separator */
+    margin: 3px 0; /* Reduced margin */
+}
+
+.delete-option {
+    color: #e74c3c; /* Red color for delete options */
+}
+
+.delete-option:hover {
+    background-color: #5a1a1a !important; /* Dark red background on hover */
+}
+
+.context-menu-input-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 15px;
+    cursor: default;
+}
+
+.context-menu-input-row:hover {
+    background-color: transparent;
+}
+
+.context-menu-input-row input[type="number"] {
+    width: 60px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    padding: 4px;
+}
+
+.context-menu-row {
+    margin-bottom: 10px;
+}
+
+.context-menu-row label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.context-menu-btn-group {
+    display: flex;
+    justify-content: space-around;
+    padding: 5px 10px;
+    gap: 5px;
+    width: 100%;
+}
+
+.context-menu-btn-group button {
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    padding: 5px;
+    cursor: pointer;
+    border-radius: 3px;
+    flex-grow: 1;
+    color: #333;
+    width: 25px;
+}
+
+.context-menu-btn-group button:hover {
+    background-color: #e0e0e0;
+}
+
+.context-menu-btn-group button.active {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.context-menu-btn-group button i {
+    pointer-events: none; /* Zapobiega kliknięciom w ikony */
+}
+
+.style-editor-content .toggle-btn {
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    padding: 5px;
+    cursor: pointer;
+    border-radius: 3px;
+    font-weight: bold;
+    color: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    min-height: 30px;
+}
+
+.style-editor-content .toggle-btn:hover {
+    background-color: #e0e0e0;
+}
+
+.style-editor-content .toggle-btn.active {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.style-editor-content .style-editor-full-width-btn {
+    width: 100%;
+    display: block;
+    padding: 6px 0 12px 0; /* spacing above/below the button */
+    box-sizing: border-box;
+}
+
+.style-editor-content .style-editor-full-width-btn {
+    justify-content: center !important;
+    padding-top: 5px;
+}
+
+.style-editor-content .style-editor-full-width-btn button {
+    width: 100%;
+    padding: 6px;
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    cursor: pointer;
+}
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    z-index: 2100;
+    font-size: 14px;
+    width: 240px;
+    max-height: 80vh; /* Maksymalna wysokość to 80% wysokości okna */
+    height: 400px; /* Domyślna wysokość */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Ważne: ukrywa przewijanie na poziomie kontenera */
+}
+
+.style-editor-header {
+    padding: 8px 12px;
+    background-color: #f7f7f7;
+    border-bottom: 1px solid #eee;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    color: #333;
+}
+
+.style-editor-close {
+    cursor: pointer;
+    font-size: 20px;
+    color: #888;
+    font-weight: bold;
+}
+.style-editor-close:hover {
+    color: #000;
+}
+
+.style-editor-content {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+    flex: 1;
+    min-height: 0; /* Ważne: pozwala na prawidłowe przewijanie w kontenerze flex */
+    height: 100%; /* Ensure full height */
+    padding-bottom: 80px; /* Więcej miejsca na dole dla pełnego przewinięcia */
+}
+
+.style-editor-content > div[data-editor-section] {
+    flex: 1;
+    min-height: 0; /* Allow content to scroll */
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.style-editor-content::-webkit-scrollbar,
+.style-editor-content > div[data-editor-section]::-webkit-scrollbar {
+    display: none;
+}
+
+/* Style dla sekcji edytora elementu */
+
+/* --- Zapobieganie przypadkowemu "zaznaczaniu" tekstu w edytorach stylów --- */
+#node-style-editor .style-editor-header,
+#node-style-editor .control-category,
+#node-style-editor .custom-style-editor-row,
+#node-style-editor .style-editor-full-width-btn,
+#node-style-editor .style-editor-content label,
+#node-style-editor .style-editor-content .control-category-title,
+#node-style-editor .style-editor-content span,
+#custom-element-style-editor .style-editor-header,
+#custom-element-style-editor .control-category,
+#custom-element-style-editor .custom-style-editor-row,
+#custom-element-style-editor .style-editor-full-width-btn {
+    user-select: none; /* Nie zaznaczaj tekstu przy klikaniu/dragowaniu */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+/* W polach edycyjnych zezwalamy na zaznaczanie tekstu */
+#node-style-editor input,
+#node-style-editor select,
+#node-style-editor textarea,
+#custom-element-style-editor input,
+#custom-element-style-editor select,
+#custom-element-style-editor textarea {
+    user-select: text;
+}
+
+
+/* Wyłącz niebieskie podświetlenie dotyku i selekcji na elementach nieedytowalnych */
+#node-style-editor *,
+#custom-element-style-editor * {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Nie pokazuj globalnego zaznaczenia wewnątrz kontenerów, poza polami edycji */
+#node-style-editor .style-editor-content ::selection,
+#custom-element-style-editor .style-editor-content ::selection {
+    background: rgba(0,0,0,0.06);
+}
+#node-style-editor input::selection,
+#node-style-editor select::selection,
+#node-style-editor textarea::selection,
+#custom-element-style-editor input::selection,
+#custom-element-style-editor select::selection,
+#custom-element-style-editor textarea::selection {
+    background: highlight; /* standardowe zaznaczanie w polach */
+}
+
+
+/* Podczas przeciągania nagłówka nie pokazuj selekcji tekstu tytułu */
+#node-style-editor .style-editor-header ::selection,
+#custom-element-style-editor .style-editor-header ::selection {
+    background: transparent;
+}
+[data-editor-section] {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    min-height: 0; /* Ważne dla przewijania w flex container */
+    overflow-y: auto; /* Enable scrolling */
+    padding-bottom: 80px; /* Więcej miejsca na dole dla pełnego przewinięcia */
+}
+
+/* Custom element editor: do not force sections to stretch vertically; let them size to content */
+#custom-element-style-editor .style-editor-content > div[data-editor-section] {
+    flex: none;
+    overflow-y: visible;
+    min-height: 0;
+}
+
+/* Style dla kategorii kontrolek */
+.control-category {
+    background-color: #252526;
+    border-radius: 6px;
+    padding: 6px 12px;
+    margin: 0;
+    margin-bottom: 3px;
+    flex: none; /* Prevent growing or shrinking to fill container */
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.control-category-title {
+    font-size: 11px;
+    color: #cccccc;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #333333;
+}
+
+.control-category > div > div {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 24px !important;
+    margin-bottom: 5px !important;
+}
+
+.control-category > div > div:last-child {
+    margin-bottom: 0 !important;
+}
+
+/* Ensure rows work whether they are nested or direct children */
+.control-category > .custom-style-editor-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 24px !important;
+    margin-bottom: 5px !important;
+}
+
+.control-category > .custom-style-editor-row:last-child {
+    margin-bottom: 0 !important;
+}
+
+.control-category label {
+    flex: 0 0 90px !important;
+    text-align: left !important;
+    color: #cccccc !important;
+}
+
+/* Specyficzne szerokości dla różnych typów kontrolek */
+.control-category input[type="number"] {
+    width: 60px !important;
+    flex: 0 0 auto !important;
+}
+
+.control-category input[type="range"],
+.control-category input[type="number"] {
+    width: 100px !important;
+    flex: 0 0 auto !important;
+}
+
+.control-category input[type="color"] {
+    width: 40px !important;
+    flex: 0 0 auto !important;
+}
+
+.control-category select {
+    width: 100px !important;
+    flex: 0 0 auto !important;
+}
+
+.control-category button {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    min-width: 30px !important;
+}
+
+[data-editor-section] label {
+    font-size: 12px;
+    color: #555;
+    white-space: nowrap;
+}
+
+[data-editor-section] input,
+[data-editor-section] select {
+    height: 24px;
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0 6px;
+    background-color: white;
+}
+
+[data-editor-section] input:focus,
+[data-editor-section] select:focus {
+    border-color: #007bff;
+    outline: none;
+}
+
+[data-editor-section] input[type="color"] {
+    width: 45px;
+    padding: 2px;
+    cursor: pointer;
+}
+
+[data-editor-section] input[type="range"],
+[data-editor-section] input[type="number"] {
+    padding: 0;
+    height: 20px;
+}
+
+/* Toolbar styling - keep as is */
+.custom-element-style-editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 0;
+    border-bottom: 1px solid #e0e0e0;
+    margin-bottom: 4px;
+    grid-column: 1 / -1;
+}
+
+/* Form field rows - strict two-column layout */
+.style-editor-content > div:not(.custom-element-style-editor-toolbar) {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+}
+
+/* Labels align left */
+.style-editor-content > div:not(.custom-element-style-editor-toolbar) > label {
+    justify-self: start;
+    white-space: nowrap;
+    font-size: 13px;
+    color: #444;
+}
+
+/* Controls align right */
+.style-editor-content > div:not(.custom-element-style-editor-toolbar) > input,
+.style-editor-content > div:not(.custom-element-style-editor-toolbar) > select {
+    justify-self: stretch;
+    height: 24px;
+    box-sizing: border-box;
+}
+
+/* Full width buttons */
+.style-editor-full-width-btn {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    margin: 2px 0;
+}
+
+.style-editor-content hr {
+    margin: 4px 0;
+    border: none;
+    border-top: 1px solid #eee;
+    grid-column: 1 / -1;
+}
+
+.style-editor-content input[type="color"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 45px;
+    height: 24px;
+    background-color: transparent;
+    border: 1px solid #ddd;
+    cursor: pointer;
+    padding: 0;
+}
+.style-editor-content input[type="color"]::-webkit-color-swatch {
+    border-radius: 3px;
+    border: none;
+}
+.style-editor-content input[type="color"]::-moz-color-swatch {
+    border-radius: 3px;
+    border: none;
+}
+
+.style-editor-content input[type="range"],
+.style-editor-content input[type="number"] {
+    width: 100%;
+    height: 24px;
+    padding: 0;
+}
+
+.style-editor-content select {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    padding: 2px 4px;
+    background-color: white;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+/* --- Style dla edytora notatek --- */
+.note-editor {
+    display: none;
+    position: absolute;
+    width: 400px;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 0;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    z-index: 2100;
+    flex-direction: column;
+    user-select: none;
+    transition: box-shadow 0.3s ease;
+}
+
+.note-editor.dragging {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    opacity: 0.95;
+    cursor: move;
+}
+
+@keyframes editor-flash {
+    0% { box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+    50% { box-shadow: 0 5px 25px rgba(0, 123, 255, 0.7); }
+    100% { box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+}
+
+.note-editor.editor-focus-flash {
+    animation: editor-flash 0.5s ease-in-out;
+}
+
+
+
+.note-editor-header {
+    padding: 8px 12px;
+    background-color: #252526;
+    cursor: move;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    color: #cccccc;
+}
+
+.note-editor-toolbar {
+    padding: 5px;
+    background-color: #1e1e1e;
+    border-top: 1px solid #333333;
+    border-bottom: 1px solid #333333;
+    display: flex;
+    gap: 5px;
+}
+
+.note-editor-toolbar button {
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    width: 30px;
+    height: 30px;
+    border: 1px solid #333333;
+    background-color: #252526;
+    cursor: pointer;
+    border-radius: 3px;
+    color: #cccccc;
+}
+
+.note-editor-toolbar button:hover {
+    background-color: #333333;
+    border-color: #007acc;
+}
+
+.note-editor-close {
+    cursor: pointer;
+    font-size: 20px;
+    color: #888;
+    font-weight: bold;
+}
+.note-editor-close:hover {
+    color: #000;
+}
+
+.note-editor-content {
+    padding: 0;
+}
+
+.note-editor-body {
+    width: 100%;
+    height: 200px;
+    border: none;
+    resize: vertical;
+    padding: 10px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    outline: none;
+    background-color: #1e1e1e;
+    color: #cccccc;
+}
+
+.note-editor-footer {
+    padding: 8px;
+    text-align: right;
+    background-color: #252526;
+    border-top: 1px solid #333333;
+}
+
+.note-editor-footer button {
+    padding: 5px 15px;
+    border: 1px solid #333333;
+    background-color: #1e1e1e;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background-color 0.2s;
+    color: #cccccc;
+}
+
+.note-editor-footer button:hover:not(:disabled) {
+    background-color: #e0e0e0;
+}
+
+.note-editor-footer button:disabled {
+    background-color: #ddd;
+    color: #888;
+    cursor: not-allowed;
+}
+
+.selection-box {
+    position: fixed;
+    border: 1px dashed #007bff;
+    background-color: rgba(0, 123, 255, 0.1);
+    z-index: 9999;
+    pointer-events: none;
+}
+
+.node-title-tooltip {
+    position: fixed;
+    display: none;
+    background-color: #333;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    z-index: 10000; /* Na samym wierzchu */
+    pointer-events: none; /* Tooltip nie przechwytuje zdarzeń myszy */
+    white-space: nowrap;
+}
+
+
+
+#main-container {
+    display: flex;
+    height: calc(100% - 72px); /* Full height minus title bar (32px) and toolbar (40px) */
+    margin-top: 40px; /* Space for the title bar (32px) and toolbar (40px) */
+}
+
+#activity-bar {
+    width: 40px; /* Przywrócona szerokość paska */
+    background-color: #333333; /* Dark background */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    box-sizing: border-box;
+    z-index: 1001;
+}
+
+#activity-bar-top, #activity-bar-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+#activity-bar button {
+    background-color: transparent;
+    color: #888888; /* Lighter grey for inactive icons */
+    border: none;
+    border-left: 2px solid transparent; /* Add transparent border to all buttons */
+    padding: 10px;
+    padding-left: 8px; /* Adjust padding to maintain icon centering */
+    cursor: pointer;
+    font-size: 20px;
+    width: 100%;
+    height: 48px; /* Fixed height for buttons */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+
+#activity-bar button:hover {
+    color: #ffffff; /* White on hover */
+}
+
+#activity-bar button.active {
+    color: #ffffff; /* White for active icon */
+    background-color: transparent; /* Keep background transparent */
+    border-left-color: #007acc; /* Use blue border as the only indicator */
+}
+
+#sidebar-view-container {
+    width: 0; /* Initially hidden */
+    background-color: #1e1e1e; /* VS Code sidebar background */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Hide content when collapsed */
+    z-index: 1000;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.2);
+}
+
+#sidebar-view-container.open {
+    width: 250px; /* Default open width */
+}
+
+#sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 8px; /* Bardziej zmniejszony padding */
+    background-color: #252526; /* Header background */
+    color: #cccccc; /* Przygaszony kolor tekstu */
+    font-weight: normal; /* Usunięcie pogrubienia */
+    font-size: 11px; /* Bardziej zmniejszona czcionka */
+    border-bottom: 1px solid #333333;
+    text-transform: uppercase; /* Styl na wielkie litery dla czytelności */
+    letter-spacing: 0.5px; /* Lekki odstęp między literami */
+}
+
+#sidebar-header button {
+    background: none;
+    border: none;
+    color: #888888;
+    font-size: 16px; /* Zmniejszony krzyżyk */
+    cursor: pointer;
+}
+
+#sidebar-header button:hover {
+    color: #ffffff;
+}
+
+#sidebar-content {
+    flex-grow: 1;
+    padding: 10px;
+    color: #cccccc;
+    overflow-y: auto;
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+}
+
+#sidebar-content::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera*/
+}
+
+.sidebar-view {
+    display: none; /* Hidden by default */
+}
+
+.sidebar-view.active {
+    display: block; /* Show active view */
+}
+
+#sidebar-resizer {
+    width: 5px;
+    cursor: ew-resize;
+    background-color: transparent;
+    z-index: 1002;
+    transition: background-color 0.1s;
+}
+
+#sidebar-resizer:hover {
+    background-color: rgba(0, 122, 204, 0.5); /* Blue on hover */
+}
+
+#canvas {
+    flex-grow: 1; /* Take remaining space */
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    cursor: grab;
+    background-color: #f0f0f0; /* Default canvas background */
+}
+
+/* Adjust canvas position when sidebar is open */
+/* body.sidebar-open #canvas - flexbox handles positioning without direct adjustments */
+
+#toolbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: #333;
+    padding: 5px 10px;
+    box-sizing: border-box;
+    z-index: 1000;
+    display: flex;
+    gap: 5px;
+    height: 40px; /* Set a fixed height for the toolbar */
+}
+
+/* Komponenty w pasku narzędzi */
+.layout-component {
+    color: #fff;
+    padding: 8px;
+    margin: 2px 0;
+    cursor: grab;
+    text-align: center;
+    border-radius: 3px;
+    transition: background-color 0.2s;
+}
+
+.layout-component:hover {
+    background-color: #555;
+}
+
+.layout-component:active {
+    cursor: grabbing;
+}
+
+/* Styl dla węzła, na który można upuścić komponent */
+.node.layout-drop-target {
+    outline: 2px dashed #007bff;
+    outline-offset: 4px;
+}
+
+/* Styl dla niestandardowych elementów wewnątrz węzła */
+.custom-element {
+    position: absolute;
+    border: 1px dashed #ccc;
+    padding: 0;
+    min-width: 20px;
+    min-height: 20px;
+    background-color: rgba(255, 255, 255, 0.8);
+    border-width: 1px;
+    border-style: dashed;
+    overflow: hidden;
+    box-sizing: border-box !important;
+    background-clip: padding-box !important;
+}
+
+.custom-element.image-placeholder {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #aaa;
+    background-color: #f0f0f0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    margin: 0;
+    padding: 0;
+    background-clip: padding-box !important;
+    box-sizing: border-box !important;
+}
+
+.custom-element.image-placeholder .fa-image {
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.custom-element.image-placeholder.drop-target {
+    background-color: rgba(0, 123, 255, 0.1);
+    border-color: #007bff;
+}
+
+.custom-element.selected {
+    border-style: solid;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.5); /* Podświetlenie aktywnego elementu */
+    z-index: 11; /* Upewnij się, że jest nad innymi elementami niestandardowymi */
+}
+
+.custom-element:focus {
+    outline: none; /* Usuwamy domyślny outline, bo mamy .selected */
+    border-style: solid;
+}
+
+.custom-element .custom-resize-handle {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    bottom: -2px;
+    right: -2px;
+    cursor: se-resize;
+    z-index: 12;
+    background-color: #007bff;
+    border: 1px solid white;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    display: none; /* Ukryte domyślnie */
+}
+
+.custom-element.editing-text .custom-resize-handle {
+    display: none !important;
+}
+
+.custom-element.selected .custom-resize-handle,
+.custom-element:focus-within .custom-resize-handle {
+    display: block; /* Widoczne dla zaznaczonego lub edytowanego elementu */
+}
+
+/* Kontekstowy edytor stylów dla elementu niestandardowego */
+.style-editor,
+#custom-element-style-editor {
+    display: none;
+    position: absolute;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 0;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    z-index: 2100;
+    font-size: 14px;
+    padding: 0;
+    flex-direction: column;
+    gap: 0;
+}
+
+#custom-element-style-editor {
+    z-index: 3100;
+}
+
+#custom-element-style-editor .style-editor-header {
+    padding: 8px 12px;
+    background-color: #f7f7f7;
+    border-bottom: 1px solid #eee;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    color: #333;
+}
+
+#custom-element-style-editor .style-editor-close {
+    cursor: pointer;
+    font-size: 20px;
+    color: #888;
+    font-weight: bold;
+}
+#custom-element-style-editor .style-editor-close:hover {
+    color: #000;
+}
+
+#custom-element-style-editor .style-editor-content {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 85%;
+    overflow-y: auto; /* Enable scrolling like node editor */
+    padding-bottom: 80px; /* zapas na dole dla przewijania */
+}
+
+/* Connection Style Editor - mirror template of the other two editors */
+#connection-style-editor {
+    z-index: 3100;
+}
+
+#connection-style-editor .style-editor-header {
+    padding: 8px 12px;
+    background-color: #f7f7f7;
+    border-bottom: 1px solid #eee;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    color: #333;
+}
+
+#connection-style-editor .style-editor-close {
+    cursor: pointer;
+    font-size: 20px;
+    color: #888;
+    font-weight: bold;
+}
+#connection-style-editor .style-editor-close:hover {
+    color: #000;
+}
+
+#connection-style-editor .style-editor-content {
+    height: 85%;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 80px; /* zapas na dole dla przewijania */
+}
+
+/* Ensure rows inside categories align like other editors */
+#connection-style-editor .style-editor-content > .control-category {
+    display: block;
+}
+#custom-element-style-editor .style-editor-content > div {
+    /* Ensure editor sections for custom elements stack categories vertically
+       and don't distribute categories across available height. */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 8px;
+}
+/* Make popup/editor windows square (no rounded corners) */
+.style-editor,
+#custom-element-style-editor,
+#node-style-editor,
+#connection-style-editor,
+.note-editor,
+#custom-prompt {
+    border-radius: 0 !important;
+}
+
+.style-editor-header,
+#custom-element-style-editor .style-editor-header,
+#node-style-editor .style-editor-header,
+#connection-style-editor .style-editor-header,
+.note-editor-header {
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+}
+
+
+
+#custom-element-style-editor input {
+    border: 1px solid #ddd;
+    padding: 2px;
+    border-radius: 3px;
+}
+
+#custom-element-style-editor input[type="range"],
+#custom-element-style-editor input[type="number"] {
+    width: 80px;
+}
+
+#custom-element-style-editor select {
+    border: 1px solid #ddd;
+    padding: 2px;
+    border-radius: 3px;
+}
+
+#custom-element-style-editor input[type="number"].size-input {
+    width: 60px;
+}
+
+#custom-element-style-editor .custom-element-style-editor-toolbar {
+    display: flex;
+    gap: 4px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 8px;
+}
+
+#custom-element-style-editor .custom-element-style-editor-toolbar button {
+    width: 24px;
+    height: 24px;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    cursor: pointer;
+    border-radius: 3px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: #666;
+}
+
+#custom-element-style-editor .custom-element-style-editor-toolbar button:hover {
+    background-color: #f0f0f0;
+    border-color: #999;
+}
+
+#custom-element-style-editor .custom-element-style-editor-toolbar button.active {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+#custom-element-style-editor .toolbar-separator {
+    margin: 0 4px;
+}
+
+/* Node Style Editor - mirror template of custom element editor */
+#node-style-editor {
+    z-index: 3100; /* Ensure above canvas/context menus similarly */
+}
+
+#node-style-editor .style-editor-header {
+    padding: 8px 12px;
+    background-color: #f7f7f7;
+    border-bottom: 1px solid #eee;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    color: #333;
+}
+
+#node-style-editor .style-editor-close {
+    cursor: pointer;
+    font-size: 20px;
+    color: #888;
+    font-weight: bold;
+}
+
+#node-style-editor .style-editor-close:hover {
+    color: #000;
+}
+
+#node-style-editor .style-editor-content {
+    padding: 10px;
+    height: 85%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto !important; /* wymuś przewijanie treści */
+    flex: 1 1 auto !important; /* pozwól rosnąć i się kurczyć */
+    min-height: 0 !important; /* kluczowe dla przewijania we flex */
+}
+
+/* In node editor, categories should not be grids; use block to host row flex items */
+#node-style-editor .style-editor-content > .control-category {
+    display: block !important;
+    grid-template-columns: none !important;
+}
+
+#node-style-editor .style-editor-content > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+#node-style-editor input {
+    border: 1px solid #ddd;
+    padding: 2px;
+    border-radius: 3px;
+}
+
+#node-style-editor input[type="range"],
+#node-style-editor input[type="number"] {
+    width: 80px;
+}
+
+#node-style-editor select {
+    border: 1px solid #ddd;
+    padding: 2px;
+    border-radius: 3px;
+}
+
+#node-style-editor input[type="number"].size-input {
+    width: 60px;
+}
+
+#node-style-editor [data-editor-section] {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#node-style-editor .style-editor-full-width-btn button {
+    width: 100%;
+    padding: 5px;
+}
+
+/* Nadpisanie tylko dla przycisku "Usuń obraz tła" - wymusza pełną szerokość mimo globalnego rule */
+#node-style-editor [data-style-section="image-remover"] button {
+    width: 100% !important;
+}
+
+#custom-element-style-editor [data-editor-section] {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#custom-element-style-editor .style-editor-full-width-btn button {
+    width: 100%;
+    padding: 5px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+#custom-prompt-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 4000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#custom-prompt {
+    background-color: white;
+    padding: 20px;
+    border-radius: 0;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#prompt-input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+#prompt-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+#prompt-buttons button {
+    padding: 8px 15px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+}
+
+#prompt-ok-btn {
+    background-color: #007bff;
+    color: white;
+}
+
+/* Styl dla kafelków w panelu Układ */
+.layout-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    margin-bottom: 5px;
+    background-color: #252526;
+    color: #cccccc;
+    border-radius: 4px;
+    cursor: grab;
+    transition: background-color 0.2s;
+}
+
+.layout-item:hover {
+    background-color: #383838;
+}
+
+.layout-item i {
+    margin-right: 10px;
+    font-size: 18px;
+    width: 20px; /* Stała szerokość dla ikony */
+    text-align: center;
+}
+
+/* Make local SVG icons used inside layout items match the Font Awesome icon sizing and spacing */
+.layout-item .icon-svg {
+    margin-right: 10px;
+    width: 20px;
+    height: 20px;
+    display: inline-block;
+    vertical-align: middle;
+    text-align: center;
+}
+/* Ensure inline SVG icons inherit text color and stroke from their container */
+.layout-item .icon-svg {
+    fill: currentColor;
+    stroke: currentColor;
+}
+
+.layout-item span {
+    font-size: 14px;
+}
+
+#prompt-cancel-btn {
+    background-color: #ccc;
+}
+
+/* Image Gallery Styles */
+.image-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+    padding: 10px;
+    background-color: #2e2e2e; /* Darker background for the gallery */
+    border-radius: 5px;
+}
+
+#sidebar-content {
+    flex-grow: 1;
+    padding: 10px;
+    color: #cccccc;
+    overflow-y: auto;
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+}
+
+#sidebar-content::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera*/
+}
+
+.image-gallery-item {
+    background-color: #3c3c3c;
+    border: 1px solid #555;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100px; /* Fixed height for grid items */
+}
+
+.image-gallery-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.image-gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Cover the item area */
+    display: block;
+}
+
+.image-search-controls {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.image-search-controls input {
+    flex-grow: 1;
+    padding: 5px;
+    border: 1px solid #555;
+    background-color: #3c3c3c;
+    color: #eee;
+    border-radius: 3px;
+}
+
+.image-search-controls button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.image-search-controls button:hover {
+    background-color: #0056b3;
+}
+
+#image-search-view h4 {
+    color: #ccc;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid #444;
+    padding-bottom: 3px;
+}
+
+#image-search-view p {
+    color: #aaa;
+    text-align: center;
+    padding: 20px;
+}
+
+/* Styles for the image gallery container to enable relative positioning for arrows */
+.image-gallery-grid-container {
+    position: relative;
+    display: flex;
+    flex-direction: column; /* Changed to column for vertical arrows */
+    align-items: center;
+    padding: 25px 0; /* Adjusted padding for vertical arrows */
+}
+
+/* Styles for the scroll arrows */
+.scroll-arrow {
+    position: absolute;
+    left: 50%; /* Center horizontally */
+    transform: translateX(-50%); /* Adjust for true centering */
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    padding: 5px 10px; /* Smaller padding */
+    cursor: pointer;
+    z-index: 1; /* Ensure arrows are above the gallery grid */
+    opacity: 0.8;
+    transition: opacity 0.2s;
+    font-size: 12px; /* Smaller icon size */
+    border-radius: 5px; /* Rounded corners */
+}
+
+.scroll-arrow:hover {
+    opacity: 1;
+}
+
+.scroll-arrow.hidden {
+    display: none;
+}
+
+.up-arrow {
+    top: 0;
+}
+
+.down-arrow {
+    bottom: 0;
+}
+
+/* Image Section Separation Styles */
+.image-section {
+    margin-bottom: 20px;
+}
+
+.image-section:last-child {
+    margin-bottom: 0;
+}
+
+.image-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.image-section-header:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.image-section-header .header-text {
+    flex-grow: 1;
+    opacity: 0.9;
+}
+
+.image-section-header .collapse-icon {
+    font-size: 10px;
+    transition: transform 0.2s ease;
+    opacity: 0.7;
+}
+
+.image-section-header.collapsed .collapse-icon {
+    transform: rotate(-90deg);
+}
+
+/* Image section styling - unified container */
+.image-section {
+    margin-bottom: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.image-section:last-child {
+    margin-bottom: 8px;
+}
+
+/* Collapsed sections have minimal spacing */
+.image-section:has(.image-gallery-grid.collapsed) {
+    margin-bottom: 6px;
+}
+
+/* Alternative for browsers that don't support :has() */
+.image-section.collapsed-section {
+    margin-bottom: 6px;
+}
+
+.current-project-header {
+    background-color: rgba(0, 123, 255, 0.08);
+    color: #4a9eff;
+    border-left: 4px solid #007bff;
+    padding-top: 6px;
+    padding-bottom: 6px;
+
+}
+
+.current-project-header:hover {
+    background-color: rgba(0, 123, 255, 0.12);
+}
+
+.other-projects-header {
+    background-color: rgba(255, 255, 255, 0.02);
+    color: #aaa;
+    border-left: 4px solid #555;
+}
+
+.other-projects-header:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Collapsed state with smooth animation */
+.image-gallery-grid {
+    transition: all 0.3s ease;
+    overflow: hidden;
+    padding: 0 8px 8px 8px;
+}
+
+.image-gallery-grid.collapsed {
+    max-height: 0;
+    opacity: 0;
+    padding: 0;
+}
+
+.image-gallery-grid:not(.collapsed) {
+    max-height: 1000px;
+    opacity: 1;
+}
+
+/* When header is collapsed, remove bottom border */
+.image-section-header.collapsed {
+    border-bottom: none;
+}
+
+/* Different styling for current project vs other projects items */
+.current-project-item {
+    border: 2px solid #007bff;
+}
+
+.current-project-item:hover {
+    border-color: #0056b3;
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+}
+
+.other-projects-item {
+    border: 2px solid #555;
+    opacity: 0.9;
+}
+
+.other-projects-item:hover {
+    border-color: #777;
+    opacity: 1;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* SVG Icon Styles */
+.icon-svg {
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    transition: fill 0.2s;
+}
+
+.toggle-btn:hover .icon-svg {
+    fill: #000;
+}
+
+.toggle-btn.active .icon-svg {
+    fill: #fff;
+}
+
+/* Klasy dla wierszy w edytorze stylów elementu niestandardowego */
+.custom-style-editor-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 3px;
+}
+
+.custom-style-editor-row-full-width {
+    width: 100%;
+}
+
+.node.locked .drag-handle,
+.node.locked .resize-handle,
+.node.locked .connection-handle {
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+}

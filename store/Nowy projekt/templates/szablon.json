@@ -1,0 +1,84 @@
+{
+  "text": "",
+  "note": "",
+  "secondaryText": "",
+  "styles": {
+    "backgroundColor": "#ffffff",
+    "borderColor": "#333333",
+    "color": "#000000",
+    "borderWidth": 2,
+    "borderStyle": "solid",
+    "shape": "rectangle",
+    "backgroundImage": "images\\image.jpg_1.jpeg",
+    "backgroundType": "image",
+    "titlePosition": "custom",
+    "contentMode": "background",
+    "secondaryTextColor": "#333333",
+    "secondaryBackgroundColor": "transparent",
+    "width": 191,
+    "height": 273
+  },
+  "customElements": [
+    {
+      "id": "custom-node-0-bg-1",
+      "type": "background",
+      "relativeX": 0,
+      "relativeY": 0,
+      "relativeWidth": 1,
+      "relativeHeight": 1,
+      "isRelative": true,
+      "snapToParent": true,
+      "styles": {
+        "backgroundColor": "#f6f6f6",
+        "backgroundOpacity": 1,
+        "borderColor": "#cccccc",
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "borderRadius": 8
+      }
+    },
+    {
+      "id": "custom-node-0-1763664179118",
+      "type": "text",
+      "relativeX": 0.013888900523560208,
+      "relativeY": 0.011049706959706961,
+      "relativeWidth": 0.9424083769633508,
+      "relativeHeight": 0.24175824175824176,
+      "isRelative": true,
+      "snapToParent": true,
+      "content": "sdfsdfsdfsdf",
+      "styles": {
+        "color": "#d21414",
+        "fontSize": 16,
+        "backgroundColor": "#ffffff",
+        "backgroundOpacity": 0,
+        "borderColor": "#cccccc",
+        "borderWidth": 1,
+        "borderStyle": "solid",
+        "fontWeight": "bold",
+        "fontStyle": "italic",
+        "textDecoration": "none",
+        "textAlign": "left"
+      }
+    },
+    {
+      "id": "custom-node-0-1763664190676",
+      "type": "image",
+      "relativeX": 0.013888900523560208,
+      "relativeY": 0.2817681318681319,
+      "relativeWidth": 0.9375,
+      "relativeHeight": 0.6464088397790055,
+      "isRelative": true,
+      "snapToParent": true,
+      "src": "images\\image.jpg",
+      "styles": {
+        "borderColor": "#cccccc",
+        "borderWidth": 1,
+        "borderStyle": "dashed",
+        "backgroundOpacity": 1,
+        "backgroundColor": "transparent"
+      }
+    }
+  ],
+  "zIndex": 11
+}

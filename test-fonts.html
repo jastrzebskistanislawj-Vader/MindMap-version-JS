@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:; 
+        script-src 'self' 'unsafe-inline' 'unsafe-eval'; 
+        style-src 'self' 'unsafe-inline'; 
+        img-src 'self' data: blob: file: project-asset:;
+        font-src 'self' data: file: project-asset:;
+        connect-src 'self';
+        media-src 'self' data: blob: file: project-asset:;
+        frame-src 'self' data: blob: file: project-asset:;">
+    <title>Test Fonts</title>
+    <link rel="stylesheet" href="assets/fontawesome/css/font-awesome.min.css">
+</head>
+<body>
+    <h1>Test Fonts</h1>
+    <i class="fa-solid fa-copy"></i> Copy Icon
+    <i class="fa-solid fa-paste"></i> Paste Icon
+    <i class="fa-solid fa-palette"></i> Palette Icon
+    <i class="fa-solid fa-note-sticky"></i> Note Icon
+    <i class="fa-solid fa-trash"></i> Trash Icon
+    
+    <script>
+        // Test if Font Awesome CSS is loaded
+        function testFontLoading() {
+            const linkElements = document.querySelectorAll('link[rel="stylesheet"]');
+            let fontAwesomeLoaded = false;
+            
+            for (let link of linkElements) {
+                if (link.href.includes('font-awesome')) {
+                    fontAwesomeLoaded = true;
+                    break;
+                }
+            }
+            
+            console.log('Font Awesome CSS loaded:', fontAwesomeLoaded);
+            
+            // Test if font files are accessible
+            const testElement = document.createElement('span');
+            testElement.style.fontFamily = 'Font Awesome 6 Free';
+            testElement.style.fontWeight = '900';
+            testElement.textContent = ''; // Unicode for fa-solid fa-font
+            
+            document.body.appendChild(testElement);
+            
+            // Check if the element has rendered with the correct font
+            const computedStyle = window.getComputedStyle(testElement);
+            console.log('Font family:', computedStyle.fontFamily);
+            console.log('Font weight:', computedStyle.fontWeight);
+            
+            document.body.removeChild(testElement);
+        }
+        
+        // Run the test after a short delay to ensure CSS is loaded
+        setTimeout(testFontLoading, 1000);
+    </script>
+</body>
+</html>

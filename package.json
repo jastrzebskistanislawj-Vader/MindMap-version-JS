@@ -1,0 +1,45 @@
+{
+  "name": "maindmap",
+  "version": "1.0.0",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dist": "electron-builder --win --x64",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "description": "Aplikacja do zarządzania projektami",
+  "build": {
+    "appId": "com.maindmap.app",
+    "productName": "MaindMap",
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "publisherName": "MaindMap"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MaindMap"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "node_modules/**/*"
+    ],
+    "directories": {
+      "buildResources": "build"
+    }
+  },
+  "devDependencies": {
+    "electron": "^37.2.5",
+    "electron-builder": "^24.9.1",
+    "electron-debug": "^4.1.0"
+  }
+}

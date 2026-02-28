@@ -1,0 +1,202 @@
+/* Startup Modal Styles */
+.startup-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999; /* Lower than title bar to ensure title bar is always accessible */
+    backdrop-filter: blur(5px);
+}
+
+.startup-modal.hidden {
+    display: none;
+}
+
+.startup-modal-content {
+    background: rgba(30, 30, 40, 0.95);
+    border-radius: 0;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    max-width: 450px;
+    width: 90%;
+    color: #e0e0e0;
+    animation: modalSlideIn 0.3s ease-out;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.startup-modal h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+    font-weight: 300;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.startup-modal p {
+    font-size: 1.2em;
+    margin-bottom: 40px;
+    opacity: 0.9;
+    line-height: 1.5;
+}
+
+.startup-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+.startup-btn {
+    padding: 12px 20px;
+    font-size: 1em;
+    font-weight: 500;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+    max-width: 420px;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    display: inline-block;
+    box-sizing: border-box;
+    margin: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.startup-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.startup-btn:hover::before {
+    left: 100%;
+}
+
+.startup-btn.new-project {
+    background: rgba(60, 60, 70, 0.8);
+    color: #4CAF50;
+    border: 1px solid rgba(76, 175, 80, 0.3);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.startup-btn.new-project:hover {
+    background: rgba(50, 50, 60, 0.9);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(76, 175, 80, 0.5);
+}
+
+.startup-btn.open-project {
+    background: rgba(60, 60, 70, 0.8);
+    color: #2196F3;
+    border: 1px solid rgba(33, 150, 243, 0.3);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.startup-btn.open-project:hover {
+    background: rgba(50, 50, 60, 0.9);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(33, 150, 243, 0.5);
+}
+
+#startup-open-last-project {
+    background: rgba(70, 60, 60, 0.8);
+    color: #FF9800;
+    border: 1px solid rgba(255, 152, 0, 0.3);
+}
+
+#startup-open-last-project:hover {
+    background: rgba(60, 50, 50, 0.9);
+    border: 1px solid rgba(255, 152, 0, 0.5);
+}
+
+.startup-btn:active {
+    transform: translateY(0);
+}
+
+/* Icon styles */
+.startup-btn i {
+    margin-right: 10px;
+    font-size: 1.2em;
+}
+
+/* Responsive design */
+@media (min-width: 601px) {
+    /* Desktop layout - first two buttons side by side, third button full width */
+    .startup-buttons {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+    
+    .startup-btn:not(.startup-btn:last-child) {
+        width: calc(50% - 10px);
+        max-width: 190px;
+    }
+    
+    #startup-open-last-project {
+        width: 100%;
+        max-width: 400px;
+    }
+    
+    /* Ensure text doesn't wrap on desktop */
+    .startup-btn {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+}
+
+@media (max-width: 600px) {
+    .startup-modal-content {
+        padding: 30px 20px;
+        margin: 20px;
+    }
+    
+    .startup-modal h1 {
+        font-size: 2em;
+    }
+    
+    .startup-modal p {
+        font-size: 1em;
+    }
+    
+    .startup-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .startup-btn {
+        width: 100%;
+        max-width: 250px;
+    }
+}

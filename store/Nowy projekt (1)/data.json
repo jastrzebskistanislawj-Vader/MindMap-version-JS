@@ -1,0 +1,93 @@
+{
+  "nodes": [
+    {
+      "id": "node-0",
+      "x": 236.25,
+      "y": 252,
+      "element": {
+        "style": {
+          "left": "236.25px",
+          "top": "252px"
+        }
+      },
+      "connections": [],
+      "styles": {
+        "backgroundColor": "#ffffff",
+        "borderColor": "#333333",
+        "color": "#000000",
+        "borderWidth": 2,
+        "borderStyle": "solid",
+        "shape": "rectangle",
+        "backgroundImage": null,
+        "backgroundType": "image",
+        "titlePosition": "custom",
+        "contentMode": "background",
+        "secondaryTextColor": "#333333",
+        "secondaryBackgroundColor": "transparent"
+      },
+      "customElements": [],
+      "zIndex": 11,
+      "localUndoStack": [],
+      "localRedoStack": []
+    },
+    {
+      "id": "node-1",
+      "x": 377.25,
+      "y": 328,
+      "element": {
+        "style": {
+          "left": "377.25px",
+          "top": "328px"
+        }
+      },
+      "connections": [],
+      "styles": {
+        "backgroundColor": "#ffffff",
+        "borderColor": "#333333",
+        "color": "#000000",
+        "borderWidth": 2,
+        "borderStyle": "solid",
+        "shape": "rectangle",
+        "backgroundImage": null,
+        "backgroundType": "image",
+        "titlePosition": "custom",
+        "contentMode": "background",
+        "secondaryTextColor": "#333333",
+        "secondaryBackgroundColor": "transparent",
+        "width": 141,
+        "height": 203
+      },
+      "customElements": [],
+      "zIndex": 12,
+      "localUndoStack": [],
+      "localRedoStack": []
+    }
+  ],
+  "connections": [
+    {
+      "id": "conn-0",
+      "from": "node-0",
+      "to": "node-1",
+      "styles": {
+        "color": "#555555",
+        "arrowStart": "none",
+        "arrowEnd": "none",
+        "strokeWidth": 2,
+        "arrowSize": 6,
+        "zIndex": 1,
+        "fontColor": "#333333",
+        "fontSize": 14,
+        "fontWeight": "normal"
+      },
+      "lineGroup": {},
+      "line": null,
+      "handle": null,
+      "labelElement": null
+    }
+  ],
+  "view": {
+    "panX": 0,
+    "panY": 0,
+    "scale": 1
+  }
+}

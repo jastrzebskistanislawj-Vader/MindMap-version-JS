@@ -1,0 +1,549 @@
+.note-editor {
+    display: none;
+    position: absolute;
+    width: 600px;
+    height: 500px;
+    max-height: 80vh;
+    background-color: #1e1e1e;
+    border: 1px solid #333333;
+    border-radius: 0;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    z-index: 2100;
+    flex-direction: column;
+    user-select: none;
+    transition: box-shadow 0.3s ease;
+    overflow: hidden;
+}
+
+.note-editor.dragging {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    opacity: 0.95;
+    cursor: move;
+}
+
+.note-editor-header {
+    padding: 8px 12px;
+    background-color: #252526;
+    cursor: move;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    color: #cccccc;
+}
+
+.note-editor-close {
+    cursor: pointer;
+    font-size: 20px;
+    color: #888;
+    transition: color 0.2s;
+}
+
+.note-editor-close:hover {
+    color: #fff;
+}
+
+/* Main toolbar */
+.note-editor-toolbar {
+    background-color: #2d2d2d;
+    border-bottom: 1px solid #333333;
+    padding: 5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.toolbar-group {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    background: #252526;
+    border-radius: 4px;
+    align-items: center;
+}
+
+.toolbar-group + .toolbar-group {
+    margin-left: 5px;
+}
+
+.toolbar-separator {
+    width: 1px;
+    background-color: #404040;
+    margin: 0 5px;
+    align-self: stretch;
+}
+
+/* Toolbar buttons */
+.note-editor-toolbar button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    color: #cccccc;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.note-editor-toolbar button:hover {
+    background-color: #404040;
+    border-color: #505050;
+}
+
+.note-editor-toolbar button.active {
+    background-color: #094771;
+    border-color: #007acc;
+    color: #ffffff;
+}
+
+/* Dropdown controls */
+.toolbar-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 100px;
+}
+
+.toolbar-dropdown select {
+    appearance: none;
+    background-color: transparent;
+    border: 1px solid #404040;
+    border-radius: 3px;
+    color: #cccccc;
+    padding: 4px 24px 4px 8px;
+    cursor: pointer;
+    height: 32px;
+    font-size: 13px;
+    width: 100%;
+}
+
+.toolbar-dropdown::after {
+    content: "▼";
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #888;
+    pointer-events: none;
+    font-size: 10px;
+}
+
+/* Color picker */
+.color-picker-button {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+}
+
+.color-picker-button input[type="color"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.color-preview {
+    width: 20px;
+    height: 20px;
+    border: 1px solid #404040;
+    border-radius: 2px;
+}
+
+/* Content area */
+.note-editor-content {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.note-editor-body {
+    flex: 1;
+    padding: 20px;
+    background-color: #1e1e1e;
+    color: #d4d4d4;
+    overflow-y: auto;
+    overflow-x: hidden;
+    outline: none;
+    font-size: 14px;
+    line-height: 1.5;
+    max-height: calc(100vh - 160px);
+    scrollbar-width: thin;
+    scrollbar-color: #404040 #1e1e1e;
+}
+
+/* Custom scrollbar for Webkit browsers */
+.note-editor-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.note-editor-body::-webkit-scrollbar-track {
+    background: #1e1e1e;
+}
+
+.note-editor-body::-webkit-scrollbar-thumb {
+    background-color: #404040;
+    border-radius: 4px;
+    border: 2px solid #1e1e1e;
+}
+
+.note-editor-body::-webkit-scrollbar-thumb:hover {
+    background-color: #505050;
+}
+
+.note-editor-body:focus {
+    outline: none;
+}
+
+/* Content styling */
+.note-editor-body h1,
+.note-editor-body h2,
+.note-editor-body h3,
+.note-editor-body h4,
+.note-editor-body h5,
+.note-editor-body h6 {
+    margin: 0 0 16px 0;
+    color: #cccccc;
+}
+
+.note-editor-body h1 { font-size: 2em; }
+.note-editor-body h2 { font-size: 1.5em; }
+.note-editor-body h3 { font-size: 1.17em; }
+.note-editor-body h4 { font-size: 1em; }
+.note-editor-body h5 { font-size: 0.83em; }
+.note-editor-body h6 { font-size: 0.67em; }
+
+.note-editor-body p {
+    margin: 0 0 16px 0;
+    line-height: 1.6;
+}
+
+/* Enhanced lists */
+.note-editor-body ul,
+.note-editor-body ol {
+    margin: 0 0 16px 0;
+    padding-left: 24px;
+}
+
+.list-controls {
+    margin: 8px 0;
+    padding: 4px;
+    background: #2d2d2d;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+}
+
+.list-controls select {
+    background: #252526;
+    border: 1px solid #404040;
+    color: #cccccc;
+    padding: 4px;
+    border-radius: 3px;
+}
+
+/* Fancy quotes */
+.note-editor-body .fancy-quote {
+    margin: 24px 0;
+    padding: 16px 24px;
+    background: #252526;
+    border-left: 4px solid #007acc;
+    border-radius: 0 4px 4px 0;
+    position: relative;
+}
+
+.fancy-quote::before {
+    content: '"';
+    position: absolute;
+    top: -10px;
+    left: 10px;
+    font-size: 3em;
+    color: #007acc;
+    font-family: Georgia, serif;
+}
+
+.fancy-quote .quote-content {
+    margin-bottom: 12px;
+    font-style: italic;
+    color: #d4d4d4;
+    line-height: 1.6;
+}
+
+.fancy-quote .quote-footer {
+    font-size: 0.9em;
+    color: #888;
+}
+
+.fancy-quote .quote-author {
+    font-weight: bold;
+    color: #cccccc;
+}
+
+.fancy-quote .quote-source {
+    margin-left: 8px;
+    color: #888;
+}
+
+.fancy-quote .quote-source::before {
+    content: '—';
+    margin-right: 8px;
+}
+
+/* Enhanced code blocks */
+.note-editor-body .code-block {
+    margin: 16px 0;
+    background: #1e1e1e;
+    border-radius: 4px;
+    overflow: hidden;
+    font-family: 'Consolas', 'Monaco', monospace;
+}
+
+.code-block .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #252526;
+    padding: 8px 12px;
+    border-bottom: 1px solid #404040;
+}
+
+.code-block .code-language {
+    color: #888;
+    font-size: 0.9em;
+    text-transform: uppercase;
+}
+
+.code-block .code-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.code-block .code-actions button {
+    background: transparent;
+    border: 1px solid #404040;
+    color: #cccccc;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.code-block .code-actions button:hover {
+    background: #404040;
+}
+
+.code-block code {
+    display: block;
+    padding: 16px;
+    color: #d4d4d4;
+    line-height: 1.5;
+    font-size: 14px;
+    tab-size: 4;
+    white-space: pre-wrap;
+    word-break: break-all;
+    overflow-x: auto;
+}
+
+/* Enhanced tables */
+.note-editor-body .table-container {
+    margin: 16px 0;
+}
+
+.table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+    padding: 8px;
+    background: #252526;
+    border-radius: 4px;
+}
+
+.table-toolbar button {
+    background: #2d2d2d;
+    border: 1px solid #404040;
+    color: #cccccc;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+}
+
+.table-toolbar button:hover {
+    background: #404040;
+}
+
+.note-editor-body table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 0;
+    background: #1e1e1e;
+}
+
+.note-editor-body th,
+.note-editor-body td {
+    border: 1px solid #404040;
+    padding: 8px;
+    text-align: left;
+}
+
+.note-editor-body th {
+    background-color: #252526;
+    font-weight: bold;
+}
+
+.note-editor-body td:focus,
+.note-editor-body th:focus {
+    outline: 2px solid #007acc;
+    outline-offset: -2px;
+}
+
+/* Regular inline code */
+.note-editor-body code:not(.code-block code) {
+    font-family: 'Consolas', 'Monaco', monospace;
+    background-color: #252526;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-size: 0.9em;
+    color: #d4d4d4;
+}
+
+/* Image container */
+.note-editor-body img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 16px auto;
+}
+
+.image-container {
+    position: relative;
+    display: inline-block;
+    margin: 16px 0;
+}
+
+.image-container:hover .image-toolbar {
+    opacity: 1;
+}
+
+.image-toolbar {
+    position: absolute;
+    top: -32px;
+    right: 0;
+    display: flex;
+    gap: 4px;
+    background-color: #252526;
+    border: 1px solid #404040;
+    border-radius: 4px;
+    padding: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.image-toolbar button {
+    background-color: transparent;
+    border: none;
+    color: #cccccc;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 2px;
+}
+
+.image-toolbar button:hover {
+    background-color: #404040;
+}
+
+/* Footer with status bar */
+.note-editor-footer {
+    padding: 8px;
+    background-color: #252526;
+    border-top: 1px solid #333333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.editor-status {
+    color: #888;
+    font-size: 12px;
+}
+
+.editor-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.editor-actions button {
+    padding: 6px 12px;
+    border: 1px solid #404040;
+    background-color: #333333;
+    color: #cccccc;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.editor-actions button:hover {
+    background-color: #404040;
+}
+
+.editor-actions button.primary {
+    background-color: #094771;
+    border-color: #007acc;
+    color: #ffffff;
+}
+
+.editor-actions button.primary:hover {
+    background-color: #005a9e;
+}
+
+/* Tooltips */
+[data-tooltip] {
+    position: relative;
+}
+
+[data-tooltip]::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 8px;
+    background-color: #252526;
+    color: #cccccc;
+    font-size: 12px;
+    white-space: nowrap;
+    border-radius: 4px;
+    border: 1px solid #404040;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s;
+}
+
+[data-tooltip]:hover::before {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .note-editor {
+        width: 90vw;
+    }
+    
+    .toolbar-group {
+        flex-wrap: wrap;
+    }
+}

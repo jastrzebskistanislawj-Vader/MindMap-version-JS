@@ -1,0 +1,151 @@
+/* Enhanced Textarea Toolbar Styles */
+.textarea-toolbar {
+    display: flex;
+    gap: 4px;
+    padding: 8px;
+    background: linear-gradient(135deg, #34495e, #2c3e50);
+    border-radius: 6px;
+    margin-bottom: 12px;
+    border: 1px solid #4a6741;
+    flex-wrap: wrap;
+}
+
+.textarea-toolbar button {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #bdc3c7;
+    padding: 6px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 12px;
+    min-width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.textarea-toolbar button:hover {
+    background: rgba(52, 152, 219, 0.2);
+    border-color: #3498db;
+    color: #3498db;
+}
+
+.textarea-toolbar button.active {
+    background: #3498db;
+    border-color: #2980b9;
+    color: white;
+}
+
+.textarea-toolbar .toolbar-separator {
+    width: 1px;
+    background: #4a6741;
+    margin: 4px 2px;
+}
+
+/* Enhanced Custom Element Styles */
+.custom-element[data-type="textarea"] {
+    background: #2c3e50;
+    color: #ecf0f1;
+    border: 1px solid #34495e;
+    border-radius: 4px;
+}
+
+.custom-element[data-type="textarea"] textarea {
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    text-align: inherit;
+    padding: 8px;
+    border: none;
+    outline: none;
+    resize: none;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+/* Style for images in textarea editor */
+.custom-element[data-type="textarea"] img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 10px 0;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Dark theme for style editors */
+.style-editor {
+    background: #1e1e1e !important;
+    border: 1px solid #333333 !important;
+    color: #cccccc !important;
+}
+
+.style-editor-header {
+    background: #252526 !important;
+    color: #cccccc !important;
+    border-bottom: 1px solid #333333 !important;
+}
+
+.style-editor-content label {
+    color: #cccccc !important;
+}
+
+.style-editor-content input,
+.style-editor-content select {
+    background: #252526 !important;
+    border: 1px solid #333333 !important;
+    color: #cccccc !important;
+    border-radius: 4px;
+}
+
+.style-editor-content input:focus,
+.style-editor-content select:focus {
+    border-color: #007acc !important;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(0, 122, 204, 0.2);
+}
+
+/* Node shape enhancements */
+.node {
+    transition: border-radius 0.2s ease;
+}
+
+.node.rounded-corners {
+    border-radius: 12px;
+}
+
+.node.rounded-small {
+    border-radius: 6px;
+}
+
+.node.rounded-large {
+    border-radius: 20px;
+}
+
+.node.no-border {
+    border: none !important;
+}
+
+/* Custom element no border option */
+.custom-element.no-border {
+    border: none !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .textarea-toolbar {
+        gap: 2px;
+        padding: 6px;
+    }
+    
+    .textarea-toolbar button {
+        min-width: 24px;
+        height: 24px;
+        font-size: 11px;
+    }
+}

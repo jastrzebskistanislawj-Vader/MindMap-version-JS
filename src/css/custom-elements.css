@@ -1,0 +1,80 @@
+.custom-element {
+    box-sizing: border-box !important;
+    padding: 0 !important;
+    position: absolute;
+    cursor: move;
+}
+
+.custom-element.image-placeholder {
+    background-clip: padding-box;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.custom-element.image-placeholder i {
+    font-size: 24px;
+    color: #666;
+}
+
+.custom-element.image-placeholder span {
+    margin-top: 8px;
+    color: #666;
+    font-size: 14px;
+}
+
+.custom-element .custom-resize-handle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: #fff;
+    border: 1px solid #666;
+    right: -5px;
+    bottom: -5px;
+    cursor: se-resize;
+    z-index: 1;
+}
+
+/* Additional defaults moved from JS */
+.custom-element .custom-element-text {
+    width: 100%;
+    height: 100%;
+    outline: none;
+    background: transparent;
+}
+
+.custom-element textarea {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    resize: none;
+    border: none;
+    outline: none;
+    background-color: transparent;
+}
+
+.custom-element button {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: none;
+    outline: none;
+    cursor: pointer;
+}
+
+.custom-element.background-placeholder {
+    background-clip: padding-box;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.custom-element.selected { outline: 2px dashed rgba(0,0,0,0.12); }
+
+#custom-element-style-editor { overflow: auto; }
+#custom-element-style-editor .style-editor-header { cursor: default; }

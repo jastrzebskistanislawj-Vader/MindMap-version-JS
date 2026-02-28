@@ -1,0 +1,225 @@
+/* Custom Title Bar Styles */
+.title-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 32px;
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+    border-bottom: 1px solid #1a252f;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10000;
+    user-select: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.title-bar-drag-region {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    -webkit-app-region: drag;
+    padding-left: 12px;
+}
+
+.title-bar-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ecf0f1;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.title-bar-title i {
+    color: #3498db;
+    font-size: 16px;
+}
+
+.title-bar-controls {
+    display: flex;
+    height: 100%;
+    -webkit-app-region: no-drag;
+}
+
+.title-bar-btn {
+    width: 46px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: #bdc3c7;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    font-size: 12px;
+}
+
+.title-bar-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ecf0f1;
+}
+
+.title-bar-btn:active {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.title-bar-btn.close-btn:hover {
+    background: #e74c3c;
+    color: white;
+}
+
+.title-bar-btn.close-btn:active {
+    background: #c0392b;
+}
+
+/* Adjust main content to account for title bar */
+body {
+    padding-top: 32px;
+}
+
+#toolbar {
+    top: 32px;
+}
+
+/* Exit Dialog Styles */
+.exit-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10002; /* Higher than both title bar and startup modal */
+    backdrop-filter: blur(5px);
+}
+
+.exit-dialog-content {
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+    border-radius: 12px;
+    padding: 24px;
+    min-width: 400px;
+    max-width: 500px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    border: 1px solid #4a6741;
+    color: #ecf0f1;
+    text-align: center;
+}
+
+.exit-dialog-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #3498db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.exit-dialog-message {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 24px;
+    color: #bdc3c7;
+}
+
+.exit-dialog-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.exit-dialog-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 120px;
+}
+
+.exit-dialog-btn.primary {
+    background: #3498db;
+    color: white;
+}
+
+.exit-dialog-btn.primary:hover {
+    background: #2980b9;
+    transform: translateY(-1px);
+}
+
+.exit-dialog-btn.danger {
+    background: #e74c3c;
+    color: white;
+}
+
+.exit-dialog-btn.danger:hover {
+    background: #c0392b;
+    transform: translateY(-1px);
+}
+
+.exit-dialog-btn.secondary {
+    background: #7f8c8d;
+    color: white;
+}
+
+.exit-dialog-btn.secondary:hover {
+    background: #6c7b7d;
+    transform: translateY(-1px);
+}
+
+.exit-dialog-btn:active {
+    transform: translateY(0);
+}
+
+/* Animation for dialog */
+.exit-dialog.show {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.exit-dialog.show .exit-dialog-content {
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from { 
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+    to { 
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    .exit-dialog-content {
+        min-width: 300px;
+        margin: 20px;
+    }
+    
+    .exit-dialog-buttons {
+        flex-direction: column;
+    }
+    
+    .exit-dialog-btn {
+        min-width: auto;
+    }
+}

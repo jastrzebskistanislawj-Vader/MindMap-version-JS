@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data:; 
+        script-src 'self' 'unsafe-inline' 'unsafe-eval'; 
+        style-src 'self' 'unsafe-inline'; 
+        img-src 'self' data: blob: file: project-asset: https:;
+        font-src 'self' data: file: project-asset:;
+        connect-src 'self';
+        media-src 'self' data: blob: file: project-asset:;
+        frame-src 'self' data: blob: file: project-asset:;">
+    <title>Mapa Myśli</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/custom-elements.css">
+    <link rel="stylesheet" href="css/startup-modal.css">
+    <link rel="stylesheet" href="css/notifications.css">
+    <link rel="stylesheet" href="css/title-bar.css">
+    <link rel="stylesheet" href="css/textarea-enhanced.css">
+    <link rel="stylesheet" href="css/templates-view.css">
+    <link rel="stylesheet" href="css/confirmation-dialog.css">
+    <link rel="stylesheet" href="css/enhanced-editor.css">
+    <!-- Local Font Awesome -->
+    <link rel="stylesheet" href="assets/fontawesome/css/font-awesome.min.css">
+</head>
+<body>
+    <!-- Custom Title Bar -->
+    <div id="title-bar" class="title-bar">
+        <div class="title-bar-drag-region">
+            <div class="title-bar-title">
+                <i class="fas fa-project-diagram"></i>
+                <span id="title-bar-project-name">MaindMap</span>
+            </div>
+        </div>
+        <div class="title-bar-controls">
+            <button id="minimize-btn" class="title-bar-btn" title="Minimalizuj">
+                <i class="fas fa-window-minimize"></i>
+            </button>
+            <button id="maximize-btn" class="title-bar-btn" title="Maksymalizuj/Przywróć">
+                <i class="fas fa-window-maximize"></i>
+            </button>
+            <button id="close-btn" class="title-bar-btn close-btn" title="Zamknij">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="toolbar">
+        <button id="file-menu-btn" title="Plik"><i class="fa-solid fa-file"></i></button>
+        <button id="add-node-btn" title="Dodaj nowy węzeł"><i class="fa-solid fa-plus"></i></button>
+        <button id="global-layout-edit-btn" title="Edytuj układ wszystkich węzłów"><i class="fa-solid fa-pen-ruler"></i></button>
+        <button id="toggle-copy-mode-btn" title="Aktywuj tryb kopiowania"><i class="fa-solid fa-copy"></i></button>
+        <div id="copy-options-container" style="display: none;">
+            <button id="copy-style-btn" title="Kopiuj styl"><i class="fa-solid fa-paintbrush"></i></button>
+            <button id="copy-layout-btn" title="Kopiuj układ niestandardowy"><i class="fa-solid fa-layer-group"></i></button>
+            <button id="copy-content-btn" title="Kopiuj zawartość układu"><i class="fa-solid fa-file-lines"></i></button>
+            <button id="copy-size-btn" title="Kopiuj rozmiar"><i class="fa-solid fa-ruler-horizontal"></i></button>
+        </div>
+        <button id="grid-toggle-btn" title="Pokaż/Ukryj siatkę"><i class="fa-solid fa-border-all"></i></button>
+        <div id="grid-inputs-container" style="display: none;">
+            <label>X:</label><input type="number" id="grid-x-input" value="50" min="10">
+            <label>Y:</label><input type="number" id="grid-y-input" value="50" min="10">
+        </div>
+        <button id="snap-toggle-btn" title="Przyciągaj do siatki"><i class="fa-solid fa-magnet"></i></button>
+        <div id="snap-options-container" style="display: none;">
+            <button data-snap="topLeft" class="active" title="Przyciągaj lewym górnym rogiem">L</button>
+            <button data-snap="center" title="Przyciągaj środkiem">C</button>
+            <button data-snap="topRight" title="Przyciągaj prawym górnym rogiem">P</button>
+        </div>
+        <div id="contextual-toolbar-separator" class="toolbar-separator" style="display: none;"></div>
+        <button id="align-vertical-btn" title="Ustaw węzły pionowo" style="display: none;"><i class="fa-solid fa-align-justify"></i></button>
+        <button id="align-horizontal-btn" title="Ustaw węzły poziomo" style="display: none;"><i class="fa-solid fa-align-center"></i></button>
+    </div>
+
+    <div id="main-container">
+        <div id="activity-bar">
+            <div id="activity-bar-top">
+                <button id="search-btn" title="Search"><i class="fa-solid fa-search"></i></button>
+                <button id="explorer-btn" title="Układ"><i class="fa-solid fa-layer-group"></i></button>
+                <button id="templates-btn-2" title="Galeria obrazów"><i class="fa-solid fa-image"></i></button>
+                <button id="templates-btn" title="Szablony"><i class="fa-solid fa-clone"></i></button>
+            </div>
+            <div id="activity-bar-bottom">
+                <button id="settings-btn" title="Settings"><i class="fa-solid fa-cog"></i></button>
+            </div>
+        </div>
+
+        <div id="sidebar-view-container">
+            <div id="sidebar-header">
+                <span id="sidebar-title">Układ</span>
+                <button id="sidebar-close-btn" title="Close Sidebar"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div id="sidebar-content">
+                <!-- Content for the selected sidebar view will go here -->
+                <div id="explorer-view" class="sidebar-view active">
+                    <div class="layout-item" draggable="true" data-type="text" data-node-kind="text" data-node-nested="root">
+                        <i class="fa-solid fa-font"></i>
+                        <span>Pole tekstowe</span>
+                    </div>
+                    <div class="layout-item" draggable="true" data-type="image" data-node-kind="image" data-node-nested="root">
+                        <i class="fa-solid fa-image"></i>
+                        <span>Obrazek</span>
+                    </div>
+                    <div class="layout-item" draggable="true" data-type="background" data-node-kind="background" data-node-nested="root">
+                        <svg class="icon-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                            <rect x="2" y="3" width="20" height="18" rx="2" ry="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+                            <path d="M4 16l5-6 5 7 5-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="17.5" cy="6.5" r="1.6" fill="currentColor" />
+                        </svg>
+                        <span>Tło</span>
+                    </div>
+                </div>
+                <div id="search-view" class="sidebar-view">
+                    <h3>Search Content</h3>
+                    <p>This is the search view.</p>
+                </div>
+                <!-- Removed old image search sidebar view -->
+                <div id="templates-view" class="sidebar-view">
+                    <div class="templates-search">
+                        <input type="text" id="templates-search-input" class="templates-search-input" placeholder="Szukaj szablonów...">
+                    </div>
+                    <div class="templates-sections">
+                        <div class="templates-section">
+                            <div class="section-header">
+                                <h4>
+                                    <i class="fa-solid fa-chevron-down section-toggle"></i>
+                                    W projekcie
+                                    <i class="fa-solid fa-wifi-slash offline-indicator" style="display: none;"></i>
+                                </h4>
+                                <span class="template-count">0</span>
+                            </div>
+                            <div id="project-templates-list" class="templates-list">
+                                <!-- Tu będą szablony z bieżącego projektu -->
+                            </div>
+                        </div>
+                        <div class="templates-section">
+                            <div class="section-header">
+                                <h4>
+                                    <i class="fa-solid fa-chevron-down section-toggle"></i>
+                                    Inne
+                                    <i class="fa-solid fa-wifi-slash offline-indicator" style="display: none;"></i>
+                                </h4>
+                                <span class="template-count">0</span>
+                            </div>
+                            <div id="other-templates-list" class="templates-list">
+                                <!-- Tu będą szablony z innych projektów -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="templates-view-2" class="sidebar-view">
+                    <div class="templates-search">
+                        <input type="text" id="templates-search-input-2" class="templates-search-input" placeholder="Szukaj obrazków...">
+                    </div>
+                    <div class="templates-sections">
+                        <div class="templates-section">
+                            <div class="section-header">
+                                <h4>
+                                    <i class="fa-solid fa-chevron-down section-toggle"></i>
+                                    W projekcie
+                                    <i class="fa-solid fa-wifi-slash offline-indicator" style="display: none;"></i>
+                                </h4>
+                                <span class="template-count">0</span>
+                            </div>
+                            <div id="project-templates-list-2" class="templates-list">
+                                <!-- Tu będą obrazki z bieżącego projektu -->
+                            </div>
+                        </div>
+                        <div class="templates-section">
+                            <div class="section-header">
+                                <h4>
+                                    <i class="fa-solid fa-chevron-down section-toggle"></i>
+                                    Inne
+                                    <i class="fa-solid fa-wifi-slash offline-indicator" style="display: none;"></i>
+                                </h4>
+                                <span class="template-count">0</span>
+                            </div>
+                            <div id="other-templates-list-2" class="templates-list">
+                                <!-- Tu będą obrazki z innych projektów -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="settings-view" class="sidebar-view">
+                    <h3>Settings Content</h3>
+                    <p>This is the settings view.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="sidebar-resizer"></div>
+
+        <div id="canvas">
+            <div id="viewport">
+                <!-- SVG do rysowania linii łączących -->
+                <svg id="connector-svg">
+                    <defs></defs>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div id="custom-prompt-overlay" class="hidden">
+        <div id="custom-prompt">
+            <p id="prompt-question"></p>
+            <input type="text" id="prompt-input">
+            <div id="prompt-buttons">
+                <button id="prompt-ok-btn">OK</button>
+                <button id="prompt-cancel-btn">Anuluj</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Startup Modal -->
+    <div id="startup-modal" class="startup-modal">
+        <div class="startup-modal-content">
+            <h1><i class="fa-solid fa-brain"></i> MaindMap</h1>
+            <p>Witaj w MaindMap! Aby rozpocząć pracę, wybierz jedną z opcji poniżej:</p>
+            <div class="startup-buttons">
+                <button id="startup-new-project" class="startup-btn new-project">
+                    <i class="fa-solid fa-file-circle-plus"></i>
+                    Nowy Projekt
+                </button>
+                <button id="startup-open-project" class="startup-btn open-project">
+                    <i class="fa-solid fa-folder-open"></i>
+                    Otwórz Projekt
+                </button>
+                <button id="startup-open-last-project" class="startup-btn open-project hidden">
+                    <i class="fa-solid fa-folder"></i>
+                    Otwórz Ostatni Projekt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exit Dialog -->
+    <div id="exit-dialog" class="exit-dialog">
+        <div class="exit-dialog-content">
+            <div class="exit-dialog-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Zamknięcie aplikacji
+            </div>
+            <div class="exit-dialog-message">
+                Czy chcesz zapisać zmiany przed zamknięciem aplikacji?
+            </div>
+            <div class="exit-dialog-buttons">
+                <button id="exit-save-btn" class="exit-dialog-btn primary">
+                    <i class="fas fa-save"></i> Zapisz i zamknij
+                </button>
+                <button id="exit-no-save-btn" class="exit-dialog-btn danger">
+                    <i class="fas fa-times"></i> Zamknij bez zapisu
+                </button>
+                <button id="exit-cancel-btn" class="exit-dialog-btn secondary">
+                    <i class="fas fa-ban"></i> Anuluj
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="js/custom-elements-defaults.js"></script>
+    <script src="js/node-operations.js"></script>
+    <script src="js/canvas-interactions.js"></script>
+    <script src="js/clipboard-system.js"></script>
+    <script src="js/clipboard-adapter.js"></script>
+    <script src="js/clipboard-example.js"></script>
+    <script src="js/clipboard-test.js"></script>
+    <script src="js/custom-elements.js"></script>
+    <script src="js/ui-editors.js"></script>
+    <script src="js/dialogs.js"></script>
+    <script src="js/templates-view.js"></script>
+    <script src="js/templates-view-2.js"></script>
+    <script src="js/undo-redo-manager.js"></script>
+    <script src="js/undo-redo-commands.js"></script>
+    <script src="js/undo-redo-init.js"></script>
+    <script src="js/script.js"></script>
+
+</body>
+</html>
